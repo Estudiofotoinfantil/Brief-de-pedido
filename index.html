@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brief — Tarjetas Digitales</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --accent: #b8a99a;
+    --accent-dark: #7a5c44;
+    --bg: #faf8f6;
+    --white: #ffffff;
+    --border: #e8e3db;
+    --text: #2d2a27;
+    --muted: #9a9087;
+    --hint: #c4bdb6;
+  }
+
+  body {
+    background: var(--bg);
+    font-family: 'Inter', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 16px 80px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 480px;
+  }
+
+  /* BRAND */
+  .brand {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  .brand-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent-dark);
+    margin-bottom: 10px;
+  }
+  .brand-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .brand-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 8px;
+    font-weight: 300;
+  }
+
+  /* TYPE SELECTOR */
+  .type-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .type-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 40px;
+  }
+  .type-card {
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 12px;
+    text-align: center;
+    cursor: pointer;
+    background: var(--white);
+    transition: all 0.2s ease;
+    user-select: none;
+  }
+  .type-card:hover { border-color: var(--accent); }
+  .type-card.sel {
+    border-color: var(--accent-dark);
+    background: #f5ede6;
+  }
+  .type-card .ico { font-size: 28px; display: block; margin-bottom: 8px; }
+  .type-card .lbl {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .type-card.sel .lbl { color: var(--accent-dark); }
+
+  /* PROGRESS */
+  .progress-wrap {
+    margin-bottom: 32px;
+  }
+  .progress-track {
+    height: 1px;
+    background: var(--border);
+    border-radius: 1px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 1px;
+    transition: width 0.4s ease;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--hint);
+    letter-spacing: 0.5px;
+  }
+
+  /* STEPS */
+  .step { display: none; }
+  .step.active { display: block; }
+
+  .step-eyebrow {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .step-heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 400;
+    color: var(--text);
+    margin-bottom: 28px;
+    line-height: 1.25;
+  }
+
+  /* FIELDS */
+  .field { margin-bottom: 20px; }
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 7px;
+  }
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    outline: none;
+    transition: border-color 0.15s;
+    -webkit-appearance: none;
+  }
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    border-color: var(--accent);
+  }
+  .field input::placeholder,
+  .field textarea::placeholder { color: var(--hint); font-weight: 300; }
+  .field textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+  .field .hint {
+    font-size: 11px;
+    color: var(--hint);
+    margin-top: 5px;
+    font-weight: 300;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  /* YES/NO */
+  .yn { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .yn-btn {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 13px;
+    cursor: pointer;
+    background: var(--white);
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    transition: all 0.15s;
+    font-weight: 400;
+  }
+  .yn-btn:hover { border-color: var(--accent); }
+  .yn-btn.sel {
+    border-color: var(--accent-dark);
+    background: #f5ede6;
+    color: var(--accent-dark);
+    font-weight: 500;
+  }
+
+  /* NAVIGATION */
+  .nav {
+    display: flex;
+    gap: 10px;
+    margin-top: 32px;
+  }
+  .btn-back {
+    flex: 0 0 48px;
+    height: 48px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--white);
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+  .btn-back:hover { border-color: var(--accent); color: var(--accent-dark); }
+  .btn-next {
+    flex: 1;
+    height: 48px;
+    border: none;
+    border-radius: 10px;
+    background: var(--accent-dark);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .btn-next:hover { opacity: 0.87; }
+
+  /* RESULT */
+  .result-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    line-height: 1.75;
+    color: var(--text);
+    white-space: pre-wrap;
+    margin-bottom: 16px;
+  }
+  .btn-copy {
+    width: 100%;
+    height: 50px;
+    border: none;
+    border-radius: 10px;
+    background: var(--accent-dark);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    margin-bottom: 12px;
+    transition: opacity 0.15s;
+  }
+  .btn-copy:hover { opacity: 0.87; }
+  .ok-msg {
+    text-align: center;
+    font-size: 12px;
+    color: var(--accent-dark);
+    min-height: 18px;
+    margin-bottom: 16px;
+    font-weight: 500;
+  }
+  .instruct {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+  .instruct strong { color: var(--text); font-weight: 500; }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 24px 0;
+  }
+
+  @media (max-width: 400px) {
+    .field-row { grid-template-columns: 1fr; }
+    .type-card .ico { font-size: 22px; }
+    .type-card { padding: 16px 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="brand">
+    <div class="brand-name">Tarjetas digitales</div>
+    <div class="brand-title">Brief de pedido</div>
+    <div class="brand-sub">Completá el formulario — te lleva 5 minutos</div>
+  </div>
+
+  <!-- SELECTOR DE TIPO -->
+  <div id="screen-selector">
+    <div class="type-label">¿Qué tipo de evento es?</div>
+    <div class="type-grid">
+      <div class="type-card" onclick="selectType('casamiento', this)">
+        <span class="ico">💍</span>
+        <span class="lbl">Casamiento</span>
+      </div>
+      <div class="type-card" onclick="selectType('quince', this)">
+        <span class="ico">🌸</span>
+        <span class="lbl">15 años</span>
+      </div>
+      <div class="type-card" onclick="selectType('infantil', this)">
+        <span class="ico">🎈</span>
+        <span class="lbl">Infantil</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORMULARIO -->
+  <div id="screen-form" style="display:none">
+
+    <div class="progress-wrap">
+      <div class="progress-track">
+        <div class="progress-fill" id="prog" style="width:16%"></div>
+      </div>
+      <div class="progress-meta">
+        <span id="prog-label">Paso 1 de 5</span>
+        <span id="prog-pct">16%</span>
+      </div>
+    </div>
+
+    <!-- Steps 0-4 -->
+    <div id="step-0" class="step active">
+      <div class="step-eyebrow" id="s0-eye">Datos principales</div>
+      <div class="step-heading" id="s0-head">Los protagonistas</div>
+      <div id="s0-fields"></div>
+      <div class="nav">
+        <button class="btn-back" onclick="goBackToSelector()" title="Volver al inicio">←</button>
+        <button class="btn-next" onclick="nextStep()">Continuar →</button>
+      </div>
+    </div>
+
+    <div id="step-1" class="step">
+      <div class="step-eyebrow" id="s1-eye">Paso 2 de 5</div>
+      <div class="step-heading" id="s1-head">Fecha y lugar</div>
+      <div id="s1-fields"></div>
+      <div class="nav">
+        <button class="btn-back" onclick="prevStep()" title="Anterior">←</button>
+        <button class="btn-next" onclick="nextStep()">Continuar →</button>
+      </div>
+    </div>
+
+    <div id="step-2" class="step">
+      <div class="step-eyebrow" id="s2-eye">Paso 3 de 5</div>
+      <div class="step-heading" id="s2-head">Diseño y estilo</div>
+      <div id="s2-fields"></div>
+      <div class="nav">
+        <button class="btn-back" onclick="prevStep()" title="Anterior">←</button>
+        <button class="btn-next" onclick="nextStep()">Continuar →</button>
+      </div>
+    </div>
+
+    <div id="step-3" class="step">
+      <div class="step-eyebrow" id="s3-eye">Paso 4 de 5</div>
+      <div class="step-heading" id="s3-head">Detalles adicionales</div>
+      <div id="s3-fields"></div>
+      <div class="nav">
+        <button class="btn-back" onclick="prevStep()" title="Anterior">←</button>
+        <button class="btn-next" onclick="nextStep()">Continuar →</button>
+      </div>
+    </div>
+
+    <div id="step-4" class="step">
+      <div class="step-eyebrow" id="s4-eye">Último paso</div>
+      <div class="step-heading" id="s4-head">Tus datos de contacto</div>
+      <div id="s4-fields"></div>
+      <div class="nav">
+        <button class="btn-back" onclick="prevStep()" title="Anterior">←</button>
+        <button class="btn-next" onclick="generarResumen()">Ver resumen →</button>
+      </div>
+    </div>
+
+    <!-- RESULTADO -->
+    <div id="step-5" class="step">
+      <div class="step-eyebrow">¡Listo!</div>
+      <div class="step-heading" style="font-size:22px">Tu brief está completo</div>
+      <div class="brand-sub" style="margin-bottom:24px">Copiá el resumen y mandámelo por Instagram DM.</div>
+
+      <div id="result-text" class="result-card"></div>
+
+      <button class="btn-copy" onclick="copiarResumen()">Copiar resumen</button>
+      <div class="ok-msg" id="ok-msg"></div>
+
+      <div class="instruct">
+        <strong>Cómo enviarlo:</strong><br>
+        1. Tocá "Copiar resumen"<br>
+        2. Abrí Instagram<br>
+        3. Pegá el texto en el mismo hilo donde estuvimos hablando
+      </div>
+    </div>
+
+  </div><!-- /screen-form -->
+</div><!-- /container -->
+
+<script>
+let tipo = '';
+let step = 0;
+const ynVals = {};
+
+const schemas = {
+  casamiento: [
+    {
+      eye:'Paso 1 de 5', head:'Los protagonistas',
+      fields:[
+        {id:'c_novia', label:'Nombre completo de la novia', type:'text', ph:'Ej: Valentina García'},
+        {id:'c_novio', label:'Nombre completo del novio', type:'text', ph:'Ej: Matías López'},
+        {id:'c_orden', label:'¿Cómo aparecen en la tarjeta?', type:'text', ph:'Ej: Valentina & Matías', hint:'Orden y formato exacto que quieren ver'}
+      ]
+    },
+    {
+      eye:'Paso 2 de 5', head:'Fecha y lugares',
+      fields:[
+        {id:'c_fecha', label:'Fecha del casamiento', type:'date'},
+        {id:'c_hora_cere', label:'Horario de ceremonia', type:'text', ph:'Ej: 18:00 hs'},
+        {id:'c_hora_fiesta', label:'Horario de inicio de la fiesta', type:'text', ph:'Ej: 21:00 hs'},
+        {id:'c_sal_cere', label:'Salón / lugar de ceremonia', type:'text', ph:'Ej: Iglesia San Pedro'},
+        {id:'c_dir_cere', label:'Dirección de ceremonia', type:'text', ph:'Calle, número, ciudad'},
+        {id:'c_sal_fiesta', label:'Salón de fiesta', type:'text', ph:'Ej: Salón La Estancia'},
+        {id:'c_dir_fiesta', label:'Dirección de fiesta', type:'text', ph:'Calle, número, ciudad'}
+      ]
+    },
+    {
+      eye:'Paso 3 de 5', head:'Diseño y estilo',
+      fields:[
+        {id:'c_colores', label:'Colores que les gustan', type:'text', ph:'Ej: blanco y dorado, verde oliva'},
+        {id:'c_estilo', label:'Estilo o temática', type:'text', ph:'Ej: rústico, elegante, jardín'},
+        {id:'c_foto', label:'¿Incluir foto de los novios?', type:'yn'},
+        {id:'c_musica', label:'¿Música de fondo?', type:'text', ph:'Canción y artista, o escribí "no"'}
+      ]
+    },
+    {
+      eye:'Paso 4 de 5', head:'Detalles adicionales',
+      fields:[
+        {id:'c_dress', label:'Dress code (si hay)', type:'text', ph:'Ej: formal, etiqueta — dejá vacío si no hay'},
+        {id:'c_rsvp', label:'¿Incluir confirmación de asistencia (RSVP)?', type:'yn'},
+        {id:'c_rsvp_fecha', label:'Fecha límite para confirmar', type:'date'},
+        {id:'c_regalo', label:'Datos para regalo o lista (si aplica)', type:'text', ph:'CBU, alias o link — dejá vacío si no querés'},
+        {id:'c_historia', label:'¿Agregar sección "Nuestra historia"?', type:'yn'},
+        {id:'c_mensaje', label:'Mensaje para los invitados', type:'textarea', ph:'Ej: ¡Los esperamos para festejar juntos!'},
+        {id:'c_plan', label:'Plan elegido', type:'select', opts:['Básico','Premium']}
+      ]
+    },
+    {
+      eye:'Último paso', head:'Tu contacto',
+      fields:[
+        {id:'c_contacto', label:'Tu nombre completo', type:'text', ph:'Tu nombre'},
+        {id:'c_wp', label:'WhatsApp', type:'text', ph:'Ej: 11 2345-6789'},
+        {id:'c_entrega', label:'¿Cuándo necesitás la tarjeta lista?', type:'date'}
+      ]
+    }
+  ],
+  quince: [
+    {
+      eye:'Paso 1 de 5', head:'La festejada',
+      fields:[
+        {id:'q_nombre', label:'Nombre completo de la festejada', type:'text', ph:'Como aparecerá en la tarjeta'},
+        {id:'q_formato', label:'¿Solo nombre, o nombre y apellido?', type:'text', ph:'Ej: solo nombre'}
+      ]
+    },
+    {
+      eye:'Paso 2 de 5', head:'Fecha y lugar',
+      fields:[
+        {id:'q_fecha', label:'Fecha de la fiesta', type:'date'},
+        {id:'q_hora', label:'Horario de inicio', type:'text', ph:'Ej: 21:00 hs'},
+        {id:'q_salon', label:'Nombre del salón', type:'text', ph:'Ej: Salón Venus, Club Atlético'},
+        {id:'q_dir', label:'Dirección', type:'text', ph:'Calle, número, ciudad'}
+      ]
+    },
+    {
+      eye:'Paso 3 de 5', head:'Diseño y estilo',
+      fields:[
+        {id:'q_colores', label:'Colores para la tarjeta', type:'text', ph:'Ej: lila y dorado, rosa y negro'},
+        {id:'q_estilo', label:'Temática o estilo', type:'text', ph:'Ej: princesa, vintage, París, flores'},
+        {id:'q_foto', label:'¿Incluir foto de la festejada?', type:'yn'},
+        {id:'q_musica', label:'¿Música de fondo?', type:'text', ph:'Canción y artista, o escribí "no"'}
+      ]
+    },
+    {
+      eye:'Paso 4 de 5', head:'Detalles adicionales',
+      fields:[
+        {id:'q_sobremi', label:'¿Agregar sección "Sobre mí"?', type:'yn'},
+        {id:'q_sobremi_txt', label:'Texto para "Sobre mí" (si aplica)', type:'textarea', ph:'Escribí aquí el texto que quiere que aparezca...'},
+        {id:'q_galeria', label:'¿Galería de fotos?', type:'yn'},
+        {id:'q_rsvp', label:'¿Confirmación de asistencia (RSVP)?', type:'yn'},
+        {id:'q_rsvp_fecha', label:'Fecha límite RSVP', type:'date'},
+        {id:'q_dress', label:'Dress code (si hay)', type:'text', ph:'Ej: formal — dejá vacío si no hay'},
+        {id:'q_mensaje', label:'Mensaje para los invitados', type:'textarea', ph:'Ej: ¡Te esperamos para festejar juntos!'},
+        {id:'q_plan', label:'Plan elegido', type:'select', opts:['Básico','Premium']}
+      ]
+    },
+    {
+      eye:'Último paso', head:'Tu contacto',
+      fields:[
+        {id:'q_contacto', label:'Tu nombre completo', type:'text', ph:'Tu nombre'},
+        {id:'q_vinculo', label:'Vínculo con la festejada', type:'text', ph:'Ej: mamá, la misma festejada'},
+        {id:'q_wp', label:'WhatsApp', type:'text', ph:'Ej: 11 2345-6789'},
+        {id:'q_entrega', label:'¿Cuándo necesitás la tarjeta lista?', type:'date'}
+      ]
+    }
+  ],
+  infantil: [
+    {
+      eye:'Paso 1 de 5', head:'El festejado/a',
+      fields:[
+        {id:'i_nombre', label:'Nombre del nene / nena', type:'text', ph:'Nombre completo'},
+        {id:'i_edad', label:'¿Cuántos años cumple?', type:'number', ph:'Ej: 5'}
+      ]
+    },
+    {
+      eye:'Paso 2 de 5', head:'Fecha y lugar',
+      fields:[
+        {id:'i_fecha', label:'Fecha del cumpleaños', type:'date'},
+        {id:'i_hora_ini', label:'Horario de inicio', type:'text', ph:'Ej: 16:00 hs'},
+        {id:'i_hora_fin', label:'Horario de fin (aprox.)', type:'text', ph:'Ej: 20:00 hs'},
+        {id:'i_salon', label:'Nombre del salón o lugar', type:'text', ph:'Ej: Pelotero Mundo Feliz, Casa particular'},
+        {id:'i_dir', label:'Dirección', type:'text', ph:'Calle, número, ciudad'}
+      ]
+    },
+    {
+      eye:'Paso 3 de 5', head:'Temática y diseño',
+      fields:[
+        {id:'i_tematica', label:'Temática definida', type:'text', ph:'Ej: Spiderman, Frozen, dinosaurios, princesas'},
+        {id:'i_colores', label:'Colores de la decoración', type:'text', ph:'Ej: azul y rojo, rosa y violeta'},
+        {id:'i_foto', label:'¿Incluir foto del festejado/a?', type:'yn'},
+        {id:'i_musica', label:'¿Música temática de fondo?', type:'text', ph:'Ej: canción de Frozen — o escribí "no"'}
+      ]
+    },
+    {
+      eye:'Paso 4 de 5', head:'Detalles del evento',
+      fields:[
+        {id:'i_actividades', label:'Actividades especiales en la fiesta', type:'text', ph:'Ej: inflables, show de magia, pinta caritas'},
+        {id:'i_rsvp', label:'¿Incluir confirmación de asistencia (RSVP)?', type:'yn'},
+        {id:'i_rsvp_fecha', label:'Fecha límite para confirmar', type:'date'},
+        {id:'i_llevar', label:'¿Qué llevar / no llevar?', type:'text', ph:'Ej: no traer regalos, traer ropa cómoda'},
+        {id:'i_mensaje', label:'Mensaje para los invitados', type:'textarea', ph:'Ej: ¡Los esperamos para festejar juntos!'}
+      ]
+    },
+    {
+      eye:'Último paso', head:'Tu contacto',
+      fields:[
+        {id:'i_contacto', label:'Tu nombre completo', type:'text', ph:'Tu nombre'},
+        {id:'i_vinculo', label:'Vínculo con el festejado/a', type:'text', ph:'Ej: mamá, papá, tía'},
+        {id:'i_wp', label:'WhatsApp', type:'text', ph:'Ej: 11 2345-6789'},
+        {id:'i_entrega', label:'¿Cuándo necesitás la tarjeta lista?', type:'date'}
+      ]
+    }
+  ]
+};
+
+function renderFields(containerId, fields) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = '';
+  fields.forEach(f => {
+    const d = document.createElement('div');
+    d.className = 'field';
+    const lbl = document.createElement('label');
+    lbl.setAttribute('for', f.id);
+    lbl.textContent = f.label;
+    d.appendChild(lbl);
+
+    if (f.type === 'yn') {
+      const yn = document.createElement('div');
+      yn.className = 'yn';
+      ['Sí','No'].forEach(opt => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'yn-btn' + (ynVals[f.id] === opt ? ' sel' : '');
+        b.textContent = opt;
+        b.onclick = () => {
+          ynVals[f.id] = opt;
+          yn.querySelectorAll('.yn-btn').forEach(x => x.classList.remove('sel'));
+          b.classList.add('sel');
+        };
+        yn.appendChild(b);
+      });
+      d.appendChild(yn);
+    } else if (f.type === 'textarea') {
+      const ta = document.createElement('textarea');
+      ta.id = f.id; ta.placeholder = f.ph || '';
+      d.appendChild(ta);
+    } else if (f.type === 'select') {
+      const sel = document.createElement('select');
+      sel.id = f.id;
+      const def = document.createElement('option');
+      def.value = ''; def.textContent = 'Seleccionar...';
+      sel.appendChild(def);
+      (f.opts||[]).forEach(o => {
+        const op = document.createElement('option');
+        op.value = o; op.textContent = o;
+        sel.appendChild(op);
+      });
+      d.appendChild(sel);
+    } else {
+      const inp = document.createElement('input');
+      inp.type = f.type || 'text';
+      inp.id = f.id;
+      inp.placeholder = f.ph || '';
+      if (f.type === 'number') { inp.min = 1; inp.max = 12; }
+      d.appendChild(inp);
+    }
+
+    if (f.hint) {
+      const h = document.createElement('div');
+      h.className = 'hint'; h.textContent = f.hint;
+      d.appendChild(h);
+    }
+    el.appendChild(d);
+  });
+}
+
+function updateProgress(s) {
+  const total = 5;
+  const pct = Math.round(((s + 1) / (total + 1)) * 100);
+  document.getElementById('prog').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = s < total ? 'Paso ' + (s+1) + ' de ' + total : 'Completado';
+  document.getElementById('prog-pct').textContent = pct + '%';
+}
+
+function renderStep(s) {
+  document.querySelectorAll('.step').forEach(x => x.classList.remove('active'));
+  document.getElementById('step-' + s).classList.add('active');
+  updateProgress(s);
+  if (s < 5) {
+    const sc = schemas[tipo][s];
+    document.getElementById('s'+s+'-eye').textContent = sc.eye;
+    document.getElementById('s'+s+'-head').textContent = sc.head;
+    renderFields('s'+s+'-fields', sc.fields);
+  }
+}
+
+function selectType(t, el) {
+  tipo = t;
+  document.querySelectorAll('.type-card').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+  setTimeout(() => {
+    document.getElementById('screen-selector').style.display = 'none';
+    document.getElementById('screen-form').style.display = 'block';
+    step = 0;
+    renderStep(0);
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }, 180);
+}
+
+function nextStep() {
+  step++;
+  if (step <= 4) renderStep(step);
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function prevStep() {
+  step--;
+  if (step >= 0) renderStep(step);
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function goBackToSelector() {
+  document.getElementById('screen-form').style.display = 'none';
+  document.getElementById('screen-selector').style.display = 'block';
+  document.querySelectorAll('.type-card').forEach(c => c.classList.remove('sel'));
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function gv(id) {
+  const el = document.getElementById(id);
+  if (!el) return ynVals[id] || '—';
+  return (el.value || '').trim() || '—';
+}
+function yn(id) { return ynVals[id] || '—'; }
+
+function generarResumen() {
+  let txt = '';
+  const emojis = {casamiento:'💍',quince:'🌸',infantil:'🎈'};
+  const nombres = {casamiento:'CASAMIENTO',quince:'15 AÑOS',infantil:'CUMPLEAÑOS INFANTIL'};
+  txt += emojis[tipo] + ' BRIEF — ' + nombres[tipo] + '\n' + '─'.repeat(32) + '\n\n';
+
+  if (tipo === 'casamiento') {
+    txt += '👤 Protagonistas\n';
+    txt += 'Novia: ' + gv('c_novia') + '\n';
+    txt += 'Novio: ' + gv('c_novio') + '\n';
+    txt += 'Orden en tarjeta: ' + gv('c_orden') + '\n\n';
+    txt += '📅 Evento\n';
+    txt += 'Fecha: ' + gv('c_fecha') + '\n';
+    txt += 'Ceremonia: ' + gv('c_hora_cere') + '\n';
+    txt += 'Fiesta: ' + gv('c_hora_fiesta') + '\n\n';
+    txt += '🏛️ Lugares\n';
+    txt += 'Ceremonia: ' + gv('c_sal_cere') + ' — ' + gv('c_dir_cere') + '\n';
+    txt += 'Fiesta: ' + gv('c_sal_fiesta') + ' — ' + gv('c_dir_fiesta') + '\n\n';
+    txt += '🎨 Diseño\n';
+    txt += 'Colores: ' + gv('c_colores') + '\n';
+    txt += 'Estilo: ' + gv('c_estilo') + '\n';
+    txt += 'Foto novios: ' + yn('c_foto') + '\n';
+    txt += 'Música: ' + gv('c_musica') + '\n\n';
+    txt += '✨ Detalles\n';
+    txt += 'Dress code: ' + gv('c_dress') + '\n';
+    txt += 'RSVP: ' + yn('c_rsvp') + '\n';
+    txt += 'Fecha límite RSVP: ' + gv('c_rsvp_fecha') + '\n';
+    txt += 'Regalo / lista: ' + gv('c_regalo') + '\n';
+    txt += '"Nuestra historia": ' + yn('c_historia') + '\n';
+    txt += 'Mensaje: ' + gv('c_mensaje') + '\n';
+    txt += 'Plan: ' + gv('c_plan') + '\n\n';
+    txt += '📞 Contacto\n';
+    txt += 'Nombre: ' + gv('c_contacto') + '\n';
+    txt += 'WhatsApp: ' + gv('c_wp') + '\n';
+    txt += 'Entrega: ' + gv('c_entrega');
+  } else if (tipo === 'quince') {
+    txt += '👤 Festejada\n';
+    txt += 'Nombre: ' + gv('q_nombre') + '\n';
+    txt += 'Formato: ' + gv('q_formato') + '\n\n';
+    txt += '📅 Evento\n';
+    txt += 'Fecha: ' + gv('q_fecha') + '\n';
+    txt += 'Horario: ' + gv('q_hora') + '\n\n';
+    txt += '🏛️ Salón\n';
+    txt += gv('q_salon') + ' — ' + gv('q_dir') + '\n\n';
+    txt += '🎨 Diseño\n';
+    txt += 'Colores: ' + gv('q_colores') + '\n';
+    txt += 'Estilo: ' + gv('q_estilo') + '\n';
+    txt += 'Foto: ' + yn('q_foto') + '\n';
+    txt += 'Música: ' + gv('q_musica') + '\n\n';
+    txt += '✨ Detalles\n';
+    txt += '"Sobre mí": ' + yn('q_sobremi') + '\n';
+    txt += 'Texto sobre mí: ' + gv('q_sobremi_txt') + '\n';
+    txt += 'Galería de fotos: ' + yn('q_galeria') + '\n';
+    txt += 'RSVP: ' + yn('q_rsvp') + '\n';
+    txt += 'Fecha límite RSVP: ' + gv('q_rsvp_fecha') + '\n';
+    txt += 'Dress code: ' + gv('q_dress') + '\n';
+    txt += 'Mensaje: ' + gv('q_mensaje') + '\n';
+    txt += 'Plan: ' + gv('q_plan') + '\n\n';
+    txt += '📞 Contacto\n';
+    txt += 'Nombre: ' + gv('q_contacto') + '\n';
+    txt += 'Vínculo: ' + gv('q_vinculo') + '\n';
+    txt += 'WhatsApp: ' + gv('q_wp') + '\n';
+    txt += 'Entrega: ' + gv('q_entrega');
+  } else {
+    txt += '👶 Festejado/a\n';
+    txt += 'Nombre: ' + gv('i_nombre') + '\n';
+    txt += 'Edad: ' + gv('i_edad') + ' años\n\n';
+    txt += '📅 Evento\n';
+    txt += 'Fecha: ' + gv('i_fecha') + '\n';
+    txt += 'Inicio: ' + gv('i_hora_ini') + '\n';
+    txt += 'Fin aprox.: ' + gv('i_hora_fin') + '\n\n';
+    txt += '🏛️ Lugar\n';
+    txt += gv('i_salon') + ' — ' + gv('i_dir') + '\n\n';
+    txt += '🎨 Temática\n';
+    txt += 'Temática: ' + gv('i_tematica') + '\n';
+    txt += 'Colores: ' + gv('i_colores') + '\n';
+    txt += 'Foto: ' + yn('i_foto') + '\n';
+    txt += 'Música: ' + gv('i_musica') + '\n\n';
+    txt += '✨ Detalles\n';
+    txt += 'Actividades: ' + gv('i_actividades') + '\n';
+    txt += 'RSVP: ' + yn('i_rsvp') + '\n';
+    txt += 'Fecha límite RSVP: ' + gv('i_rsvp_fecha') + '\n';
+    txt += 'Qué llevar: ' + gv('i_llevar') + '\n';
+    txt += 'Mensaje: ' + gv('i_mensaje') + '\n\n';
+    txt += '📞 Contacto\n';
+    txt += 'Nombre: ' + gv('i_contacto') + '\n';
+    txt += 'Vínculo: ' + gv('i_vinculo') + '\n';
+    txt += 'WhatsApp: ' + gv('i_wp') + '\n';
+    txt += 'Entrega: ' + gv('i_entrega');
+  }
+
+  document.getElementById('result-text').textContent = txt;
+  document.getElementById('prog').style.width = '100%';
+  document.getElementById('prog-label').textContent = 'Completado';
+  document.getElementById('prog-pct').textContent = '100%';
+
+  document.querySelectorAll('.step').forEach(x => x.classList.remove('active'));
+  document.getElementById('step-5').classList.add('active');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function copiarResumen() {
+  const txt = document.getElementById('result-text').textContent;
+  const msg = document.getElementById('ok-msg');
+  navigator.clipboard.writeText(txt).then(() => {
+    msg.textContent = '✓ Copiado. Ahora pegalo en el DM de Instagram.';
+    setTimeout(() => msg.textContent = '', 4000);
+  }).catch(() => {
+    msg.textContent = 'Seleccioná el texto de arriba y copialo manualmente.';
+  });
+}
+</script>
+</body>
+</html>
